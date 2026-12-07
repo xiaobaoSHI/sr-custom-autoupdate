@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "target": "v2rayN 7.25.6 RulesItem[] / Xray",
-  "input_sha256": "1937cd307ffbdba8f21b281965db4cf5e6d34045268f8725e7d0418dfd526560",
+  "input_sha256": "0bfac38ca736e87fa53344545c440d48ad142a1c24def5c65cb6305b1c0fcaf5",
   "input_rule_counts": {
     "DOMAIN-KEYWORD": 7,
     "DOMAIN-SUFFIX": 30201,
@@ -67,6 +67,6 @@
       "fc00::/7"
     ]
   },
-  "output_sha256": "68bdbdc7377ce6a820e46613dc161618d2f61646fa92b8854cefea2cb05128bd",
+  "output_sha256": "fcc2b6a702a5c9081cc1c1efd59a718e19adad3917e4db18f2d5e660acacd6d5",
   "input_file": "sr_top500_banlist_custom_daily.conf"
 }
