@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "target": "v2rayN 7.25.6 RulesItem[] / Xray",
-  "input_sha256": "093a4d74a0bb7f132e589330d51d4eca27da4d689fca22be156b1459b34c0baf",
+  "input_sha256": "10f52e1babc5ec9ae6bbf2e332eb7f0b77718f415fb59c9d810de3adeaa3840a",
   "input_rule_counts": {
     "DOMAIN-KEYWORD": 7,
-    "DOMAIN-SUFFIX": 30204,
+    "DOMAIN-SUFFIX": 30206,
     "FINAL": 1,
     "IP-CIDR": 25,
     "RULE-SET": 1
@@ -12,12 +12,12 @@
   "expanded_rule_counts": {
     "DOMAIN": 2,
     "DOMAIN-KEYWORD": 7,
-    "DOMAIN-SUFFIX": 30204,
+    "DOMAIN-SUFFIX": 30206,
     "FINAL": 1,
     "IP-CIDR": 25
   },
   "emitted_match_counts": {
-    "domain": 30213,
+    "domain": 30215,
     "ip": 33,
     "port": 1
   },
@@ -67,6 +67,6 @@
       "fc00::/7"
     ]
   },
-  "output_sha256": "79429fbbaa6fc1d32e581b5b20632e8ae488ad9c22526e638efd4bdc471f80d6",
+  "output_sha256": "536164c17ea6ac7b781c3927f6741b6e092a0b5e271738d0edd114f00265cd11",
   "input_file": "sr_top500_banlist_custom_daily.conf"
 }
