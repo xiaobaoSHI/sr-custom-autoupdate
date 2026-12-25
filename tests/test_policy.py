@@ -26,6 +26,12 @@ api2.cursor.sh marketplace.cursorapi.com downloads.cursor.com cursor-cdn.com
 github.com raw.githubusercontent.com api.githubcopilot.com huggingface.co hf.co
 amazon.com s3.amazonaws.com foo.blogspot.com phobos.apple.com
 dns.google cloudflare-dns.com stun.l.google.com
+net.coffee ip.net.coffee browserleaks.com ipleak.net dnsleaktest.com test-ipv6.com
+openai.com oaiusercontent.com oaistatic.com claude.com claude.app anthropic.com
+anthropic.auth0.com claudeusercontent.com claudemcpcontent.com
+gemini.google antigravity.google.com daily-cloudcode-pa.googleapis.com
+autopush-cloudcode-pa.googleapis.com aicode.googleapis.com cloudaicompanion.googleapis.com
+aistudio-pa.googleapis.com gemini-pa.googleapis.com aisandbox-pa.googleapis.com
 """.split()
 DIRECT_HOSTS = """
 amazon.cn www.amazon.cn www.jd.com baidu.com www.baidu.com qq.com www.taobao.com
@@ -33,6 +39,7 @@ ai.172flying.com nas.lan printer.local nas.home.arpa
 single.example.cn claws.example.cn notgoogle.example amazon-shop.example
 phobos.example fakeblogspot.example notchatgpt.com openai.com.invalid
 oaistatic.com.invalid googleapis.com.example foo.example.invalid
+notnet.coffee net.coffee.example
 """.split()
 
 
