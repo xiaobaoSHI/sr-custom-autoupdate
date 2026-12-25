@@ -1,5 +1,6 @@
 """Cross-client routing and DNS regressions. No third-party Python modules."""
 from pathlib import Path
+import ipaddress
 import json
 import unittest
 from urllib.parse import urlsplit
@@ -108,6 +109,30 @@ class PolicyTests(unittest.TestCase):
                     "DOMAIN,example.org,DIRECT,no-resolve", "IP-CIDR6,1.1.1.1/32,DIRECT"]:
             with self.assertRaises(ValueError):
                 split_rules([row], upstream=True)
+
+    def test_ipv6_literals_respect_blacklist_scope(self):
+        def ip_action(lines, address):
+            for line in lines:
+                kind, target, *args = line.split(",")
+                if kind in {"MATCH", "FINAL"}:
+                    return target.upper()
+                if kind == "IP-CIDR6" and address in ipaddress.ip_network(target):
+                    return args[0].upper()
+            raise AssertionError("Missing fallback")
+
+        # No DNS or SNI. The adjacent address must not inherit this host's policy.
+        for literal, expected in [
+            ("2604:a880:800:10::e6:b001", "PROXY"),
+            ("2604:a880:800:10::e6:b002", "DIRECT"),
+            ("2400:3200::1", "DIRECT"),
+            ("fd00::1234", "DIRECT"),
+        ]:
+            with self.subTest(literal=literal):
+                addr = ipaddress.ip_address(literal)
+                self.assertEqual(route(self.xray, ip=addr.exploded), expected.lower())
+                for rules in (self.sr, self.mihomo):
+                    self.assertEqual(ip_action(rules, addr), expected)
+                self.assertEqual(ip_action(self.strict, addr), "REJECT")
 
     def test_shadowrocket_dns_and_no_udp_direct_downgrade(self):
         for settings in (self.daily, self.privacy):

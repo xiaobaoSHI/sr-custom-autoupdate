@@ -1,4 +1,4 @@
-"""PR smoke test: run real cores against a rejecting proxy bound to loopback.
+"""PR smoke tests: replay DNS outages and IPv6 routes with local recorders.
 
 Only the two versioned release archives are downloaded. No node credentials,
 external proxy, privileged TUN, system DNS changes or real DNS answers needed.
@@ -11,11 +11,13 @@ import json
 import os
 import platform
 import socket
+import ssl
 import subprocess
 import tempfile
 import time
 import unittest
 import zipfile
+from functools import cache
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -40,12 +42,18 @@ RELEASES = {
 }
 
 
-def install(name, directory):
+@cache
+def release(name):
     asset, digest = RELEASES[name]
     with urlopen("https://github.com/" + asset, timeout=60) as response:
         data = response.read(40 << 20)
     if sha256(data).hexdigest() != digest:
         raise RuntimeError(f"{name}: release SHA-256 mismatch")
+    return data
+
+
+def install(name, directory):
+    data = release(name)
     binary = directory / name
     if name == "xray":
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -56,12 +64,16 @@ def install(name, directory):
     return str(binary)
 
 
-def xray_config(proxy_port, dns_port):
+def xray_routing():
     groups = json.loads((ROOT / "dist/v2rayn_daily.json").read_text())
     rules = [{"type": "field", "inboundTag": ["tun"], "port": "53", "outboundTag": "dns"}]
     for group in groups:
         rules.append({"type": "field", **{k: v for k, v in group.items()
                                          if k in {"ip", "domain", "port", "outboundTag"}}})
+    return {"domainStrategy": "AsIs", "rules": rules}
+
+
+def xray_config(proxy_port, dns_port):
     return json.dumps({
         "dns": json.loads((ROOT / "custom/v2rayn_dns.json").read_text()),
         "inbounds": [{"listen": LOOP, "port": dns_port, "protocol": "tunnel", "tag": "tun",
@@ -71,7 +83,7 @@ def xray_config(proxy_port, dns_port):
                       {"tag": "proxy", "protocol": "http",
                        "settings": {"address": LOOP, "port": proxy_port}},
                       {"tag": "dns", "protocol": "dns"}],
-        "routing": {"domainStrategy": "AsIs", "rules": rules},
+        "routing": xray_routing(),
     })
 
 
@@ -154,6 +166,77 @@ def exercise(cmd, directory, proxy, domestic, dns_port):
 
 @unittest.skipUnless(ENABLED, "Native cores run on PRs or TEST_NATIVE_DNS=1")
 class NativeDnsTests(unittest.TestCase):
+    def test_xray_ipv6_with_and_without_sni(self):
+        # Replay IP destinations through loopback tunnels, without a privileged TUN.
+        # Both exits are rejecting local recorders. No public IP is contacted.
+        probes = [
+            ("2604:a880:800:10::e6:b001", None, "proxy"),
+            ("2604:a880:800:10::e6:b002", None, "direct"),
+            ("2001:db8::1", "cdn.oaistatic.com", "proxy"),
+            ("2001:db8::2", "www.baidu.com", "direct"),
+        ]
+        with ExitStack() as stack:
+            directory = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+            binary = install("xray", directory)
+            exits = {tag: stack.enter_context(listener(ThreadingHTTPServer, Reject))
+                     for tag in ("proxy", "direct")}
+            for server in exits.values():
+                server.observed = set()
+            config = directory / "ipv6.json"
+            with ExitStack() as reservations:
+                inbounds = []
+                for ip, _, _ in probes:
+                    sock = reservations.enter_context(socket.socket())
+                    sock.bind((LOOP, 0))
+                    port = sock.getsockname()[1]
+                    inbounds.append({
+                        "listen": LOOP, "port": port, "tag": f"replay-{port}", "protocol": "tunnel",
+                        "settings": {"allowedNetwork": "tcp", "rewriteAddress": ip, "rewritePort": 443},
+                        "sniffing": {"enabled": True, "destOverride": ["tls"], "routeOnly": True},
+                    })
+                config.write_text(json.dumps({
+                    "inbounds": inbounds,
+                    "outbounds": [{"tag": tag, "protocol": "http",
+                                   "settings": {"address": LOOP, "port": server.server_port}}
+                                  for tag, server in exits.items()],
+                    "routing": xray_routing(),
+                }))
+            with subprocess.Popen([binary, "run", "-c", str(config)], cwd=directory,
+                                  env={"HOME": str(directory), "PATH": os.defpath}) as proc:
+                try:
+                    deadline = time.monotonic() + 12
+                    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                    for inbound, (ip, host, tag) in zip(inbounds, probes):
+                        outgoing = ssl.MemoryBIO()
+                        # Python omits SNI for numeric addresses, as browsers do.
+                        tls = context.wrap_bio(ssl.MemoryBIO(), outgoing, server_hostname=host or ip)
+                        with self.assertRaises(ssl.SSLWantReadError):
+                            tls.do_handshake()
+                        hello = outgoing.read()
+                        self.assertNotIn(ip.encode(), hello)
+                        if host:
+                            self.assertIn(host.encode(), hello)
+                        while True:
+                            try:
+                                conn = socket.create_connection((LOOP, inbound["port"]), timeout=2)
+                                break
+                            except ConnectionRefusedError:
+                                if proc.poll() is not None or time.monotonic() >= deadline:
+                                    raise
+                                time.sleep(0.05)
+                        with conn:
+                            conn.sendall(hello)
+                            target = f"[{ip}]:443"
+                            while not any(target in s.observed for s in exits.values()):
+                                if proc.poll() is not None or time.monotonic() >= deadline:
+                                    self.fail(f"Missing CONNECT for {target} ({host})")
+                                time.sleep(0.05)
+                            self.assertIn(target, exits[tag].observed)
+                            print(f"IPv6 {target}, SNI={host}: {tag}")
+                    self.assertFalse(exits["direct"].observed & exits["proxy"].observed)
+                finally:
+                    proc.terminate()
+
     def run_probe(self, name):
         self.assertEqual((platform.system(), platform.machine()), ("Linux", "x86_64"))
         with ExitStack() as stack:
