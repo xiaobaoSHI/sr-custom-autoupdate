@@ -11,10 +11,9 @@ const fixture = [
  {enabled:true,outboundTag:"proxy",ip:["91.108.56.0/22"]},
  {enabled:true,outboundTag:"direct",port:"0-65535"}
 ];
-test("same order and policy; explicit direct endpoint exceptions",()=>{
+test("same order and policy; no DNS for IP rules",()=>{
  const r=convertRules(fixture);
- assert.deepEqual(r.slice(0,3),["DOMAIN,ai.172flying.com,DIRECT","IP-CIDR,23.238.39.237/32,DIRECT,no-resolve","IP-CIDR,204.141.236.16/32,DIRECT,no-resolve"]);
- assert.deepEqual(r.slice(3),["DOMAIN,localhost,DIRECT","DOMAIN-REGEX,^.+\\.local$,DIRECT","DOMAIN-SUFFIX,google.com,PROXY","DOMAIN-KEYWORD,amazon,PROXY","DOMAIN,news.example,PROXY","DOMAIN,ads.example,REJECT","IP-CIDR,192.168.0.0/16,DIRECT","IP-CIDR6,::1/128,DIRECT","IP-CIDR,91.108.56.0/22,PROXY","MATCH,DIRECT"]);
+ assert.deepEqual(r,["DOMAIN,localhost,DIRECT","DOMAIN-REGEX,^.+\\.local$,DIRECT","DOMAIN-SUFFIX,google.com,PROXY","DOMAIN-KEYWORD,amazon,PROXY","DOMAIN,news.example,PROXY","DOMAIN,ads.example,REJECT","IP-CIDR,192.168.0.0/16,DIRECT,no-resolve","IP-CIDR6,::1/128,DIRECT,no-resolve","IP-CIDR,91.108.56.0/22,PROXY,no-resolve","MATCH,DIRECT"]);
  assert.deepEqual(renderRules(r).split("\n").filter(x=>x.startsWith("  - ")).map(x=>JSON.parse(x.slice(4))),r);
 });
 test("fail closed on missing fallback, unknown predicates/actions and malformed domains",()=>{
@@ -31,8 +30,12 @@ test("current daily artifact is deterministic, preserves source count, no node o
  assert.equal(readFileSync(new URL("../dist/clash_daily.yaml",import.meta.url),"utf8"),rendered);
  assert.ok(rules.length>1000);
  const count=source.reduce((n,g)=>n+(g.domain?.length??g.ip?.length??1),0);
- // Exact duplicate direct exceptions, if they appear upstream, can reduce the count.
- assert.ok(rules.length>=count && rules.length<=count+3);
+ assert.equal(rules.length,count);
+ for (const ip of ["23.238.39.237","204.141.236.16"])
+   assert.ok(rules.includes("IP-CIDR,"+ip+"/32,DIRECT,no-resolve"));
+ for (const ip of ["1.1.1.1","1.0.0.1","8.8.8.8","8.8.4.4"])
+   assert.ok(rules.includes("IP-CIDR,"+ip+"/32,PROXY,no-resolve"));
+ assert.ok(rules.filter(r=>r.startsWith("IP-CIDR")).every(r=>r.endsWith(",no-resolve")));
  assert.equal(rules.at(-1),"MATCH,DIRECT");
  assert.equal(rules.filter(r=>r.startsWith("MATCH,")).length,1);
  assert.ok(!/^\s*(proxies|proxy-groups|dns|sniffer|proxy-providers):/m.test(rendered));

@@ -71,6 +71,13 @@ class ConverterTests(unittest.TestCase):
             with self.subTest(address=address):
                 self.assertEqual(route(rules, ip=address), "direct")
 
+    def test_no_resolve_cidrs_require_asis(self):
+        rules, meta = convert("IP-CIDR,1.1.1.1/32,PROXY,no-resolve\n"
+                              "IP-CIDR6,2606:4700:4700::1111/128,PROXY,no-resolve")
+        self.assertEqual(meta["recommended_domain_strategy"], "AsIs")
+        self.assertEqual(route(rules, ip="1.1.1.1"), "proxy")
+        self.assertEqual(route(rules, ip="2606:4700:4700::1111"), "proxy")
+
     def test_ip_cidr6_alias_and_reject_action(self):
         rules, _ = convert("IP-CIDR6,2001:db8:1234::/48,REJECT")
         self.assertEqual(route(rules, ip="2001:db8:1234::1"), "block")
@@ -202,7 +209,8 @@ class ConverterTests(unittest.TestCase):
         bodies = [
             "GEOIP,CN,DIRECT", "DOMAIN-SUFFIX,example.com,UNKNOWN",
             "DOMAIN-SUFFIX,example.com", "IP-CIDR,invalid,PROXY",
-            "IP-CIDR,8.8.8.0/24,PROXY,no-resolve",
+            "IP-CIDR,8.8.8.0/24,PROXY,unknown-flag",
+            "DOMAIN-SUFFIX,foo.example,PROXY,no-resolve",
             "DOMAIN-SUFFIX,example.com,PROXY,extra",
             "DOMAIN-SUFFIX,,PROXY",
             "DOMAIN-SUFFIX,https://example.com,PROXY",
