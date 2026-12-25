@@ -1,26 +1,30 @@
-# sr-custom-autoupdate
+# 小火箭、v2rayN 与 Clash 共用黑名单
 
-个人 Shadowrocket 配置自动生成项目。
+**原有链接全部保留。** 命中名单走代理，其他连接默认直连。先备份当前配置，更新时保留原节点和代理组。不要把路由地址填进节点订阅。
 
-## 上游规则
+| 客户端 | 固定文件 | 已订阅时怎么更新 |
+| --- | --- | --- |
+| Shadowrocket 日常版 | [原地址](https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/dist/sr_top500_banlist_custom_daily.conf) | 更新正在使用的配置文件，重新启用，选择「配置」模式 |
+| Shadowrocket 隐私版 | [原地址](https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/dist/sr_top500_banlist_custom_privacy.conf) | 同上。两版选一份即可 |
+| v2rayN 7.25.6 / Xray | [路由 JSON](https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/dist/v2rayn_daily.json) | 原规则集从订阅 URL 导入，询问是否追加时选「否」，策略选 `AsIs` |
+| 3X-UI → Clash Verge Rev / Mihomo | [路由 YAML](https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/dist/clash_daily.yaml) | 保持面板原 URL，等缓存更新后刷新客户端原订阅，使用规则模式，PROXY 选择真实节点 |
 
-```
-https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_top500_banlist.conf
-```
+## 首次启用 DNS 保护
 
-## 生成配置
+- 小火箭的两份配置都包含主备 DoH、53 端口接管和不支持 UDP 时拒绝直连降级。日常版为明确直连的域名另设国内加密解析。隐私版不设直连 DNS，并拒绝 IPv6 字面地址。
+- v2rayN 的路由更新不替换 DNS。按 [Xray 一次性设置](docs/v2rayn.md) 填入 [DNS 配置](custom/v2rayn_dns.json)，普通和 TUN 两栏都要填。更新节点订阅不会刷新这份路由。
+- Clash 的 3X-UI 远程路由入口只接受路由相关字段。按 [Mihomo 一次性设置](docs/dns.md#clash-verge-rev) 将 [DNS 扩展](custom/clash_dns.yaml) 用在该订阅上。保留现有节点、代理组与 TUN 开关。
+- **既有 DNS 覆写、浏览器安全 DNS、应用自带 DoH、其他 VPN 及系统旁路都可能改变结果。** 请看 [验证、故障排查和回退](docs/dns.md)。路由文件本身无法控制终端上的所有解析。
 
-| 文件 | 说明 |
-|---|---|
-| `dist/sr_top500_banlist_custom_daily.conf` | 日常稳定版：国内体验优先 |
-| `dist/sr_top500_banlist_custom_privacy.conf` | 隐私检测版：BrowserLeaks / DNS Leak 优先 |
-| `dist/v2rayn_daily.json` | v2rayN 7.25.6 / Xray 日常版路由规则数组 |
-| `dist/v2rayn_daily.meta.json` | 转换计数、去重及来源哈希审计记录，不用于导入 |
-| `dist/clash_daily.yaml` | 3X-UI / Clash Verge Rev / Mihomo 日常黑名单路由模板 |
+## 分流原则
 
-## 自定义规则
+[公共规则](custom/rules_prepend.conf) 在 [Johnshall 上游](https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_top500_banlist.conf) 前生效。包括 OpenAI、Gemini、Antigravity、Claude、Cursor、GitHub、Hugging Face、Cloudflare 和解析器地址。域名规则优先，网段规则只检查已有 IP，不为查名单额外发起 DNS。Apple News 在小火箭保留远程引用，在另外两端构建时展开。
 
-编辑 `custom/rules_prepend.conf` 和 `custom/rules_privacy_prepend.conf`，然后：
+用后缀和精确域名替代七个宽泛关键词。例如 `forms.gle` 走代理，`single.example.cn` 直连。局域网、组网地址和原自建节点例外保留。域名未命中时，即使 DNS 走代理，业务连接依然可以直连。只有 IP、缺少可识别域名且未命中代理网段的连接会直连，这是黑名单模式的边界。
+
+## 构建与验证
+
+北京时间每天 08:30 计划构建，实际启动可能延后。[工作流](.github/workflows/build.yml) 使用同一次上游快照生成两份小火箭配置，再依次生成 v2rayN 和 Clash 路由。检查全部通过后在 main 同一提交更新五个 dist 文件。[转换记录](dist/v2rayn_daily.meta.json) 仅供审计。请修改源文件，直接改 dist 会被下次构建覆盖。
 
 ```bash
 python3 scripts/build.py
@@ -30,27 +34,6 @@ node --test tests/test_clash.mjs
 python3 -m unittest discover -s tests -v
 ```
 
-GitHub Actions 每天 UTC 00:30（北京时间 08:30）自动构建。
+本地离线构建可给第一个命令加 `--upstream-file 路径`，提供含 `[Rule]` 的原始上游文件。第二个命令可加 `--ruleset-file https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/AppleNews/AppleNews.list=tests/fixtures/AppleNews.list`。
 
-## 手动触发
-
-在 GitHub → Actions → Build personalized Shadowrocket config → Run workflow 手动触发。
-
-## v2rayN 日常版
-
-详见 [格式、转换语义与更新限制](docs/v2rayn.md)。原小火箭脚本、配置及 raw 地址保持不变。
-新增转换器直接读取同一次构建的日常版 `.conf`，因此共用 Johnshall 黑名单和 `custom/rules_prepend.conf`；Apple News 列表在构建时下载并展开。
-
-GitHub Actions 在同一个工作流内生成两份 `.conf`、路由 `.json` 及 Clash 路由 `.yaml`，通过测试后一起发布到 `dist/`。
-PR 仅验证并上传审阅用构建产物，不提交生成文件到 main。合并后继续使用固定文件名，不需每天更换 URL。
-
-**这里的“自动更新”指服务器端生成文件。v2rayN 7.25.6 的自定义路由 URL 导入需要手动触发，不支持该 URL 的客户端定时刷新。**
-节点订阅更新周期不适用于这份路由规则。首次及后续更新都应使用路由规则设置中的 URL 导入，并完整替换旧规则；追加会留下旧规则和旧兜底。
-此 PR 审阅阶段不提供 main 生产订阅地址，也不会自动导入或改动任何电脑配置。
-
-## Clash/Mihomo 日常版（3X-UI）
-
-固定规则 URL：`https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/dist/clash_daily.yaml`。
-在 3X-UI 的订阅设置 → Clash/Mihomo 中，打开启用路由，填写此 URL，远程 DNS 保持关闭，保存并重启面板；在 Clash Verge 使用规则模式并更新节点订阅，确认选择真实代理节点。
-此 URL 仅为路由模板，不能当作客户端节点订阅。模板只包含 `rules`，沿用面板生成的 `PROXY` 组与各自节点，不覆盖 DNS、嗅探或节点。由同一次 daily 构建生成的 v2rayN JSON 转换，保留域名优先、IP 规则和最终 `MATCH,DIRECT`，另加两个自建节点 IP 与管理域名的直接访问例外。公共模板不包含任何订阅 ID、UUID、密钥或管理端口。
-面板可能缓存远程规则；首次设置后检查客户端实际规则尾部为 `MATCH,DIRECT`（而非默认 `MATCH,PROXY`），再进行实际分流测试。生成规则超过安全体积上限、遇到未知规则或测试失败时，不发布新产物。
+PR 另在 Linux x86_64 下载 [固定版本与 SHA-256](tests/test_native_dns.py) 的官方 Xray、Mihomo 内核，用本机拒绝连接的代理观察两个 DoH 目标。可执行 `TEST_NATIVE_DNS=1 python3 -m unittest tests.test_native_dns -v` 复测。普通每日构建不下载内核。该测试不启动系统 TUN，也不验证生产节点或手机网络。

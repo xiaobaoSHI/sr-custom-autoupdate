@@ -19,12 +19,15 @@ import zipfile
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Thread, Event
+from contextlib import ExitStack, contextmanager
+from socketserver import BaseRequestHandler, ThreadingTCPServer
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOP = "127.0.0.1"
 PROBE = "transport-test.oaistatic.com"
+CONTROL = "www.baidu.com"
 TARGETS = {"1.1.1.1:443", "1.0.0.1:443"}
 ENABLED = os.getenv("TEST_NATIVE_DNS") == "1" or (
     os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("GITHUB_EVENT_NAME") == "pull_request"
@@ -75,7 +78,7 @@ def xray_config(proxy_port, dns_port):
 def mihomo_config(proxy_port, dns_port):
     overlay = (ROOT / "custom/clash_dns.yaml").read_text()
     # Force just the probe to request a real record instead of a synthetic IP.
-    overlay = overlay.replace("  fake-ip-filter: [", f'  fake-ip-filter: ["{PROBE}", ', 1)
+    overlay = overlay.replace("  fake-ip-filter: [", f'  fake-ip-filter: ["{PROBE}", "{CONTROL}", ', 1)
     overlay = overlay.replace("dns:\n", f"dns:\n  listen: {LOOP}:{dns_port}\n", 1)
     return (overlay + f"""
 proxies:
@@ -94,37 +97,70 @@ class Reject(BaseHTTPRequestHandler):
         pass
 
 
-def exercise(cmd, directory, proxy, dns_port):
-    # A query, RD=1, QDCOUNT=1. Fail CONNECT before sending any DoH payload.
-    qname = b"".join(bytes([len(s)]) + s.encode() for s in PROBE.split("."))
-    query = bytes.fromhex("123401000001000000000000") + qname + bytes.fromhex("0000010001")
+class Domestic(BaseRequestHandler):
+    def handle(self):
+        # One TCP connection here during a protected query is a failure.
+        self.server.connected.set()
+
+
+@contextmanager
+def listener(server_class, handler):
+    with server_class((LOOP, 0), handler) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield server
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def packet(host, transaction):
+    qname = b"".join(bytes([len(s)]) + s.encode() for s in host.split("."))
+    return transaction.to_bytes(2, "big") + bytes.fromhex("01000001000000000000") + qname + bytes.fromhex("0000010001")
+
+
+def exercise(cmd, directory, proxy, domestic, dns_port):
     with (directory / "core.log").open("w+") as log, socket.socket(type=socket.SOCK_DGRAM) as sock:
         with subprocess.Popen(cmd, cwd=directory, stdout=log, stderr=subprocess.STDOUT,
                               env={"HOME": str(directory), "PATH": os.defpath}) as proc:
             try:
                 deadline = time.monotonic() + 12
                 while proc.poll() is None and time.monotonic() < deadline:
-                    sock.sendto(query, (LOOP, dns_port))
+                    sock.sendto(packet(PROBE, 1234), (LOOP, dns_port))
                     time.sleep(0.25)
                     if TARGETS <= proxy.observed:
                         break
+                if proxy.observed != TARGETS:
+                    raise AssertionError(f"Proxy targets: {proxy.observed}")
+                if domestic.connected.wait(5):
+                    raise AssertionError("Protected DNS fell back to domestic endpoint")
+                sock.sendto(packet(CONTROL, 1235), (LOOP, dns_port))
+                if not domestic.connected.wait(4):
+                    raise AssertionError("No positive control at domestic endpoint")
+                print(f"{Path(cmd[0]).name}: proxy={sorted(proxy.observed)}, "
+                      "no domestic connection during outage, domestic control OK")
+            except AssertionError:
+                log.seek(0)
+                print(log.read()[-3000:])
+                raise
             finally:
                 proc.terminate()
                 try:
                     proc.wait(timeout=3)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-        log.seek(0)
-        if proxy.observed != TARGETS:
-            raise AssertionError(f"Proxy targets: {proxy.observed}\n{log.read()[-3000:]}")
-        print(f"{cmd[0].split('/')[-1]}: rejecting loopback proxy observed {sorted(proxy.observed)}")
 
 
 @unittest.skipUnless(ENABLED, "Native cores run on PRs or TEST_NATIVE_DNS=1")
 class NativeDnsTests(unittest.TestCase):
     def run_probe(self, name):
         self.assertEqual((platform.system(), platform.machine()), ("Linux", "x86_64"))
-        with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer((LOOP, 0), Reject) as proxy:
+        with ExitStack() as stack:
+            tmp = stack.enter_context(tempfile.TemporaryDirectory())
+            proxy = stack.enter_context(listener(ThreadingHTTPServer, Reject))
+            domestic = stack.enter_context(listener(ThreadingTCPServer, Domestic))
+            domestic.connected = Event()
             directory = Path(tmp)
             binary = install(name, directory)
             proxy.observed = set()
@@ -133,19 +169,17 @@ class NativeDnsTests(unittest.TestCase):
                 dns_port = udp.getsockname()[1]
             if name == "xray":
                 config = directory / "config.json"
-                config.write_text(xray_config(proxy.server_port, dns_port))
+                text = xray_config(proxy.server_port, dns_port)
                 cmd = [binary, "run", "-c", str(config)]
             else:
                 config = directory / "config.yaml"
-                config.write_text(mihomo_config(proxy.server_port, dns_port))
+                text = mihomo_config(proxy.server_port, dns_port)
                 cmd = [binary, "-d", tmp, "-f", str(config)]
-            thread = Thread(target=proxy.serve_forever, daemon=True)
-            thread.start()
-            try:
-                exercise(cmd, directory, proxy, dns_port)
-            finally:
-                proxy.shutdown()
-                thread.join()
+            # A local sink stands in for the domestic DoH listener. Leave both
+            # protected resolver IPs intact to test the actual routing table.
+            config.write_text(text.replace("223.5.5.5/dns-query",
+                                           f"{LOOP}:{domestic.server_address[1]}/dns-query"))
+            exercise(cmd, directory, proxy, domestic, dns_port)
 
     def test_xray_doh_outage(self):
         self.run_probe("xray")
