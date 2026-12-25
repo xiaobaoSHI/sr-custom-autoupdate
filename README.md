@@ -2,6 +2,8 @@
 
 **原有链接全部保留。** 命中名单走代理，其他连接默认直连。先备份当前配置，更新时保留原节点和代理组。不要把路由地址填进节点订阅。
 
+**NAS / Docker 的独立 mihomo 服务** 使用 [四份 HTTP 规则集及热加载说明](nas/README.md)，可直接取用 [配置片段](https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/nas/config.fragment.yaml)。此入口针对已有 `Proxy` 组的服务端，和下方的客户端订阅分开维护。
+
 | 客户端 | 固定文件 | 已订阅时怎么更新 |
 | --- | --- | --- |
 | Shadowrocket 日常版 | [原地址](https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/dist/sr_top500_banlist_custom_daily.conf) | 更新正在使用的配置文件，重新启用，选择「配置」模式 |

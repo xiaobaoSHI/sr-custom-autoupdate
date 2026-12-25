@@ -1,0 +1,41 @@
+# Merge provider keys, replace the old rules array. Proxy is an existing group.
+rule-providers:
+  fly-nas-lan:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/nas/lan.yaml
+    path: ./ruleset/172fly-nas/lan.yaml
+    interval: 86400
+    proxy: Proxy
+  fly-nas-services:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/nas/services.yaml
+    path: ./ruleset/172fly-nas/services.yaml
+    interval: 86400
+    proxy: Proxy
+  fly-nas-cn:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/nas/cn.yaml
+    path: ./ruleset/172fly-nas/cn.yaml
+    interval: 86400
+    proxy: Proxy
+  fly-nas-proxy:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/xiaobaoSHI/sr-custom-autoupdate/main/nas/proxy.yaml
+    path: ./ruleset/172fly-nas/proxy.yaml
+    interval: 86400
+    proxy: Proxy
+
+rules:
+  - RULE-SET,fly-nas-lan,DIRECT,no-resolve
+  - RULE-SET,fly-nas-services,DIRECT,no-resolve
+  - RULE-SET,fly-nas-cn,DIRECT
+  - RULE-SET,fly-nas-proxy,Proxy
+  - MATCH,DIRECT

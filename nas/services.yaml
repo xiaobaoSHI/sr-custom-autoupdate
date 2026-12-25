@@ -1,0 +1,16 @@
+payload:
+  # Preserve the three existing node exceptions exactly.
+  - DOMAIN,ai.172flying.com
+  - IP-CIDR,204.141.236.16/32,no-resolve
+  - IP-CIDR,23.238.39.237/32,no-resolve
+  # DOMAIN-SUFFIX includes the apex and subdomains, e.g. api.sgroup.qq.com,
+  # bots.qq.com and cn.bing.com.
+  - DOMAIN,api.tokenriver.cn
+  - DOMAIN-SUFFIX,qq.com
+  - DOMAIN-SUFFIX,ugcimg.cn
+  - DOMAIN-SUFFIX,music.163.com
+  - DOMAIN-SUFFIX,bilibili.com
+  - DOMAIN-SUFFIX,hdslb.com
+  - DOMAIN-SUFFIX,bing.com
+  - DOMAIN-SUFFIX,kugou.com
+  - DOMAIN-SUFFIX,kuwo.cn
