@@ -1,28 +1,49 @@
 {
   "schema_version": 1,
   "target": "v2rayN 7.25.6 RulesItem[] / Xray",
-  "input_sha256": "91c8cbd373ddf8a80d7a795d3681ee689c83d6bc655c61dc6748dc33e5e0421a",
+  "input_sha256": "369d30d99706a33fb8bf7dfd695068dce3630149d99b114d2a55ee7174e4a85f",
   "input_rule_counts": {
-    "DOMAIN-KEYWORD": 7,
-    "DOMAIN-SUFFIX": 30206,
+    "DOMAIN": 10,
+    "DOMAIN-SUFFIX": 30259,
     "FINAL": 1,
-    "IP-CIDR": 25,
+    "IP-CIDR": 27,
+    "IP-CIDR6": 9,
     "RULE-SET": 1
   },
   "expanded_rule_counts": {
-    "DOMAIN": 2,
-    "DOMAIN-KEYWORD": 7,
-    "DOMAIN-SUFFIX": 30206,
+    "DOMAIN": 12,
+    "DOMAIN-SUFFIX": 30259,
     "FINAL": 1,
-    "IP-CIDR": 25
+    "IP-CIDR": 27,
+    "IP-CIDR6": 9
   },
   "emitted_match_counts": {
-    "domain": 30215,
-    "ip": 33,
+    "domain": 30241,
+    "ip": 45,
     "port": 1
   },
-  "duplicates_removed": 3,
+  "duplicates_removed": 33,
   "duplicates": [
+    {
+      "field": "domain",
+      "value": "domain:phobos.apple.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:amazon.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:amazonaws.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:awsstatic.com",
+      "outboundTag": "proxy"
+    },
     {
       "field": "domain",
       "value": "domain:dnsleaktest.com",
@@ -37,9 +58,140 @@
       "field": "domain",
       "value": "domain:browserleaks.com",
       "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:githubcopilot.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:githubusercontent.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:google.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:chatgpt.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:one.one.one.one",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:huggingface.co",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:openai.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:googleapis.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:claude.ai",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:anthropic.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:github.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:googleusercontent.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:ai.studio",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:dns.adguard-dns.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:dns.sb",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:claudeusercontent.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:sora.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:blogspot.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:googlevideo.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:hf.co",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:g.co",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:gstatic.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:cloudflare-dns.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:githubassets.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:claude.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:google.dev",
+      "outboundTag": "proxy"
     }
   ],
-  "output_rule_groups": 8,
+  "output_rule_groups": 11,
+  "recommended_domain_strategy": "AsIs",
   "rulesets": [
     {
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/AppleNews/AppleNews.list",
@@ -55,6 +207,7 @@
       "192.168.0.0/16",
       "10.0.0.0/8",
       "172.16.0.0/12",
+      "100.64.0.0/10",
       "localhost",
       "*.local",
       "captive.apple.com"
@@ -67,6 +220,6 @@
       "fc00::/7"
     ]
   },
-  "output_sha256": "f956c03debd253edcccd90cb130f7d908b941133661f9b01e23e9b4ac4f91856",
+  "output_sha256": "2e7d436126e2e5bf70e9ae382f8313b145f487bf563e223af96370d4975c9569",
   "input_file": "sr_top500_banlist_custom_daily.conf"
 }
