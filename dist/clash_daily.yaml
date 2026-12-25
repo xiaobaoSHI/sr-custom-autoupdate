@@ -9,6 +9,7 @@ rules:
   - "DOMAIN-SUFFIX,ipleak.net,PROXY"
   - "DOMAIN-SUFFIX,dnsleaktest.com,PROXY"
   - "DOMAIN-SUFFIX,test-ipv6.com,PROXY"
+  - "DOMAIN-SUFFIX,net.coffee,PROXY"
   - "DOMAIN-SUFFIX,chatgpt.com,PROXY"
   - "DOMAIN-SUFFIX,openai.com,PROXY"
   - "DOMAIN-SUFFIX,oaistatic.com,PROXY"
