@@ -1,0 +1,19 @@
+{
+  "queryStrategy": "UseIPv4",
+  "disableFallbackIfMatch": true,
+  "enableParallelQuery": false,
+  "hosts": {"localhost": "127.0.0.1"},
+  "servers": [
+    {
+      "address": "https+local://223.5.5.5/dns-query",
+      "domains": [
+        "domain:amazon.cn", "domain:qq.com", "domain:taobao.com",
+        "domain:alipay.com", "domain:jd.com", "domain:bilibili.com",
+        "full:www.baidu.com", "full:baidu.com", "full:ai.172flying.com"
+      ],
+      "skipFallback": true
+    },
+    "https://1.1.1.1/dns-query",
+    "https://1.0.0.1/dns-query"
+  ]
+}

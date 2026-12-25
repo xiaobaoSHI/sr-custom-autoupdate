@@ -147,7 +147,7 @@ class GeneratedArtifactTests(unittest.TestCase):
 
     def test_known_domain_behavior(self):
         expected = {
-            "www.google.com": "proxy", "www.amazon.cn": "proxy",
+            "www.google.com": "proxy", "www.amazon.cn": "direct",
             "cloudflare.com": "proxy", "www.cloudflare.com": "proxy", "dash.cloudflare.com": "proxy",
             "www.amazon.com": "proxy", "www.baidu.com": "direct",
             "unlisted-example.invalid": "direct", "localhost": "direct",

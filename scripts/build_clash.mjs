@@ -9,13 +9,8 @@ export function convertRules(groups) {
   const actions = {proxy:"PROXY", direct:"DIRECT", block:"REJECT"};
   const types = {full:"DOMAIN",domain:"DOMAIN-SUFFIX",keyword:"DOMAIN-KEYWORD",regexp:"DOMAIN-REGEX"};
   const allowed = new Set(["remarks","enabled","outboundTag","domain","ip","port"]);
-  // Subscription endpoints must remain reachable directly. IP rules here use
-  // no-resolve to avoid DNS lookups before checking the blacklist domains.
-  const rules = [
-    "DOMAIN,ai.172flying.com,DIRECT",
-    "IP-CIDR,23.238.39.237/32,DIRECT,no-resolve",
-    "IP-CIDR,204.141.236.16/32,DIRECT,no-resolve"
-  ];
+  // Endpoint bypasses and resolver addresses are shared with both other clients.
+  const rules = [];
   const seen = new Set(rules);
   const emit = line => { if (!seen.has(line)) { seen.add(line); rules.push(line); } };
   let count = 0;
@@ -54,7 +49,7 @@ export function convertRules(groups) {
         if (+m[2] > (v6?128:32) || (!v6 &&
             (!/^\d{1,3}(\.\d{1,3}){3}$/.test(m[1]) || m[1].split(".").some(n=>+n>255))))
           throw Error("Invalid CIDR: "+item);
-        emit((v6?"IP-CIDR6":"IP-CIDR")+","+item+","+action);
+        emit((v6?"IP-CIDR6":"IP-CIDR")+","+item+","+action+",no-resolve");
       }
       count++;
     }

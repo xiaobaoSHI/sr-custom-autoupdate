@@ -2,7 +2,7 @@
 """Convert the existing daily build to v2rayN 7.25.6 RulesItem JSON.
 
 Run build.py first. Reading its output keeps both clients on the same upstream
-snapshot and custom/rules_prepend.conf without changing the Shadowrocket build.
+snapshot and custom/rules_prepend.conf. Select AsIs for no-resolve in Xray.
 This is a routing-only export: DNS, IPv6 switches and domainStrategy are not
 copied. Unsupported input aborts the build instead of silently dropping rules.
 """
@@ -221,6 +221,10 @@ def convert_config(
                 remarks = "Custom priority rules"
             elif line == "# ---- upstream Johnshall rules begin ----":
                 remarks = "Johnshall blacklist"
+            elif line == "# ---- custom IP rules (no-resolve) ----":
+                remarks = "Custom IP rules"
+            elif line == "# ---- upstream IP rules (no-resolve) ----":
+                remarks = "Johnshall blacklist"
             continue
         if final_seen:
             raise ConversionError("FINAL,DIRECT must be the last rule (and appear only once)")
@@ -233,6 +237,11 @@ def convert_config(
             final_seen = True
             expanded_counts["FINAL"] += 1
             continue
+        # RulesItem has no per-CIDR no-resolve flag. The matching Xray setting
+        # is routing.domainStrategy=AsIs. Do not accept any other modifiers.
+        if (kind in {"IP-CIDR", "IP-CIDR6"} and len(parts) == 4
+                and parts[3].lower() == "no-resolve"):
+            parts.pop()
         if len(parts) != 3 or not all(parts):
             raise ConversionError(f"Unsupported rule syntax/flags: {line}")
         policy = parts[2].upper()
@@ -261,6 +270,7 @@ def convert_config(
         "duplicates_removed": len(duplicates),
         "duplicates": duplicates,
         "output_rule_groups": len(rules),
+        "recommended_domain_strategy": "AsIs",
         "rulesets": rulesets,
         "bypass": {"source_skip_proxy": skip_proxy,
                    "additional_local_ip": list(ADDITIONAL_LOCAL_IP)},

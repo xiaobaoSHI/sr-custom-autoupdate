@@ -1,0 +1,27 @@
+# 仅用于有 PROXY 组的 Mihomo 订阅扩展。保留面板节点和用户的 TUN 开关。
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-filter: ["localhost", "+.local", "+.lan", "+.home.arpa"]
+  use-hosts: true
+  use-system-hosts: true
+  prefer-h3: false
+  respect-rules: false
+  default-nameserver: ["https://223.5.5.5/dns-query"]
+  proxy-server-nameserver: ["https://223.5.5.5/dns-query"]
+  nameserver: ["https://1.1.1.1/dns-query#PROXY", "https://1.0.0.1/dns-query#PROXY"]
+  nameserver-policy:
+    "+.amazon.cn": "https://223.5.5.5/dns-query"
+    "+.qq.com": "https://223.5.5.5/dns-query"
+    "+.taobao.com": "https://223.5.5.5/dns-query"
+    "+.alipay.com": "https://223.5.5.5/dns-query"
+    "+.jd.com": "https://223.5.5.5/dns-query"
+    "+.bilibili.com": "https://223.5.5.5/dns-query"
+    "www.baidu.com": "https://223.5.5.5/dns-query"
+    "baidu.com": "https://223.5.5.5/dns-query"
+    "ai.172flying.com": "https://223.5.5.5/dns-query"
+tun:
+  auto-route: true
+  strict-route: true
+  dns-hijack: ["any:53", "tcp://any:53"]
