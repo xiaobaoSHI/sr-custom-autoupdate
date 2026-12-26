@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "target": "v2rayN 7.25.6 RulesItem[] / Xray",
-  "input_sha256": "ef68adb54caa5a9076a9759a517ff3b211b33b96a74a63f1a58e3a407bdf2129",
+  "input_sha256": "9c08a316a161c06c6b808bfca1b538aec32f19130a8bc67cc777027ab4768088",
   "input_rule_counts": {
     "DOMAIN": 10,
-    "DOMAIN-SUFFIX": 30260,
+    "DOMAIN-SUFFIX": 30261,
     "FINAL": 1,
     "IP-CIDR": 27,
     "IP-CIDR6": 10,
@@ -12,13 +12,13 @@
   },
   "expanded_rule_counts": {
     "DOMAIN": 12,
-    "DOMAIN-SUFFIX": 30260,
+    "DOMAIN-SUFFIX": 30261,
     "FINAL": 1,
     "IP-CIDR": 27,
     "IP-CIDR6": 10
   },
   "emitted_match_counts": {
-    "domain": 30242,
+    "domain": 30243,
     "ip": 46,
     "port": 1
   },
@@ -61,12 +61,32 @@
     },
     {
       "field": "domain",
+      "value": "domain:githubassets.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:googleapis.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:github.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:blogspot.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
       "value": "domain:githubcopilot.com",
       "outboundTag": "proxy"
     },
     {
       "field": "domain",
-      "value": "domain:githubusercontent.com",
+      "value": "domain:hf.co",
       "outboundTag": "proxy"
     },
     {
@@ -76,12 +96,37 @@
     },
     {
       "field": "domain",
-      "value": "domain:chatgpt.com",
+      "value": "domain:openai.com",
       "outboundTag": "proxy"
     },
     {
       "field": "domain",
-      "value": "domain:one.one.one.one",
+      "value": "domain:g.co",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:claudeusercontent.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:cloudflare-dns.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:googleusercontent.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:google.dev",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:googlevideo.com",
       "outboundTag": "proxy"
     },
     {
@@ -91,12 +136,7 @@
     },
     {
       "field": "domain",
-      "value": "domain:openai.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:googleapis.com",
+      "value": "domain:ai.studio",
       "outboundTag": "proxy"
     },
     {
@@ -111,32 +151,22 @@
     },
     {
       "field": "domain",
-      "value": "domain:github.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:googleusercontent.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:ai.studio",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:dns.adguard-dns.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
       "value": "domain:dns.sb",
       "outboundTag": "proxy"
     },
     {
       "field": "domain",
-      "value": "domain:claudeusercontent.com",
+      "value": "domain:githubusercontent.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:chatgpt.com",
+      "outboundTag": "proxy"
+    },
+    {
+      "field": "domain",
+      "value": "domain:one.one.one.one",
       "outboundTag": "proxy"
     },
     {
@@ -146,37 +176,7 @@
     },
     {
       "field": "domain",
-      "value": "domain:blogspot.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:googlevideo.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:hf.co",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:g.co",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:gstatic.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:cloudflare-dns.com",
-      "outboundTag": "proxy"
-    },
-    {
-      "field": "domain",
-      "value": "domain:githubassets.com",
+      "value": "domain:dns.adguard-dns.com",
       "outboundTag": "proxy"
     },
     {
@@ -186,7 +186,7 @@
     },
     {
       "field": "domain",
-      "value": "domain:google.dev",
+      "value": "domain:gstatic.com",
       "outboundTag": "proxy"
     }
   ],
@@ -220,6 +220,6 @@
       "fc00::/7"
     ]
   },
-  "output_sha256": "ae4c585a41b53460cd9c20a15d7db16b53c9922e8567385aac9d29ba309c9041",
+  "output_sha256": "cb30caa9dd918b14e49622e17d500697e19886fb97501a3107f6e27ce48ea12e",
   "input_file": "sr_top500_banlist_custom_daily.conf"
 }
